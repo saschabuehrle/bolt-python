@@ -1253,6 +1253,7 @@ class TestRequestInternals:
         invalid_payloads = {
             "event": {"event": "some_event_type"},
             "user": {"user": "U12345"},
+            "user_as_string": {"type": "event_callback", "event": {"user": "U12345"}},
             "team": {"team": "T12345"},
             "view": {"view": "V12345"},
             "message": {"message": "some text"},
