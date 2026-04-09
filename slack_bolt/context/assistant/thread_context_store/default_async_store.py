@@ -1,6 +1,5 @@
 from typing import Dict, Optional, List
 
-from slack_sdk.web.async_client import AsyncWebClient
 
 from slack_bolt.context.async_context import AsyncBoltContext
 
@@ -11,17 +10,15 @@ from slack_bolt.context.assistant.thread_context_store.async_store import (
 
 
 class DefaultAsyncAssistantThreadContextStore(AsyncAssistantThreadContextStore):
-    client: AsyncWebClient
     context: AsyncBoltContext
 
     def __init__(self, context: AsyncBoltContext):
-        self.client = context.client
         self.context = context
 
     async def save(self, *, channel_id: str, thread_ts: str, context: Dict[str, str]) -> None:
         parent_message = await self._retrieve_first_bot_reply(channel_id, thread_ts)
         if parent_message is not None:
-            await self.client.chat_update(
+            await self.context.client.chat_update(
                 channel=channel_id,
                 ts=parent_message["ts"],
                 text=parent_message["text"],
@@ -41,7 +38,7 @@ class DefaultAsyncAssistantThreadContextStore(AsyncAssistantThreadContextStore):
 
     async def _retrieve_first_bot_reply(self, channel_id: str, thread_ts: str) -> Optional[dict]:
         messages: List[dict] = (
-            await self.client.conversations_replies(
+            await self.context.client.conversations_replies(
                 channel=channel_id,
                 ts=thread_ts,
                 oldest=thread_ts,
